@@ -34,12 +34,12 @@ if (local_game_run_step || state == boss_states.death) {
 				var inst = instance_create_depth(0, 0, depth, obj_pickup_handler);
 				inst.target = id;
 				inst.pickup_pause = false;
-				inst.amount = max_hp;
+				inst.amount = intro_hp;
 				inst.time_per_unit = 2;
 				inst.pickup_type = pickup_types.hp;
 			}
 			// Full Health
-			if (hp == max_hp) {
+			if (hp == intro_hp) {
 				state_set(boss_states.idle);
 				intro = false;
 				play_theme = boss_battle_theme;

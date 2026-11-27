@@ -1,4 +1,7 @@
 event_inherited();
+// Fight starts at 32. Energy drain can overheal up to 64.
+max_hp = 64;
+intro_hp = 32;
 idle_time_to_turn = 5;
 intro_limit = 102;
 jump_wait = 5;
@@ -101,8 +104,6 @@ switch (global.difficulty) {
 		missile_speed_multiplier = { hsp: 1.25, vsp: 1.25 };
 		break;
 }
-whirlpool_length = 180;
-whirlpool_speed = 1.5;
 #endregion
 // Specific attacks
 ds_list_clear(attacks_list);

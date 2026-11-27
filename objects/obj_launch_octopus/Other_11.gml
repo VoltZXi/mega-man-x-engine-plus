@@ -141,10 +141,8 @@ switch (state) {
 		grab_player_inst.grab_wait = -1;
 		if (t mod 32 == 31) {
 			grab_player_inst.hp--;
-			hp++;
-			if (hp > max_hp) {
-				hp = max_hp;	
-			}
+			// Can overheal past the 32 the fight starts at, up to max_hp (64).
+			hp = min(max_hp, hp + 1);
 			audio_play(snd_octopus_drain);
 		}
 		if (grab_player_inst.hp == 0 || grab_player_inst.grab_count > grab_move_limit) {
