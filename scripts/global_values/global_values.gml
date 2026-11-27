@@ -53,7 +53,9 @@ function global_values() {
 	global.background_list = ds_list_create();
 	global.start_menu_force_state = false;
 	global.start_menu_state = menu_states.main;
-	global.player_max_health = 16;
+	// Easy 64, Normal 48, Hard 32. Heart tanks add on top of this base.
+	global.player_base_health = player_starting_health();
+	global.player_max_health = global.player_base_health;
 
 	global.gamepad_list = ds_list_create();
 	global.gamepad_list_index = 0;
@@ -94,4 +96,9 @@ function global_values() {
 	global.running_replay = false;
 	global.replay_fname = "";
 	replay_init();
+}
+
+/// Starting max HP for the current difficulty. Heart tanks are tracked separately.
+function player_starting_health() {
+	return array_get([64, 48, 32], global.difficulty);
 }

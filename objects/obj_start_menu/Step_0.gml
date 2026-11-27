@@ -192,6 +192,10 @@ switch (state) {
 			menu_set_state(menu_states.stage_select, 16, 60);
 			audio_play(snd_player_success);
 			global.difficulty = selected_item;
+			// Keep heart-tank bonuses when difficulty is chosen again after a game over.
+			var heart_bonus = max(0, global.player_max_health - global.player_base_health);
+			global.player_base_health = player_starting_health();
+			global.player_max_health = global.player_base_health + heart_bonus;
 			break;
 		}
 		break;
