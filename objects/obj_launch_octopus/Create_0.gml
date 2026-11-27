@@ -5,10 +5,6 @@ intro_hp = 32;
 idle_time_to_turn = 5;
 intro_limit = 102;
 jump_wait = 5;
-whirlpool_length = 130;
-whirlpool_speed = 2;
-grab_move_limit = 10;
-missile_speed_multiplier = { hsp: 1, vsp: 1 };
 #region Animations
 animation_add("idle", [
 	0, 0
@@ -84,15 +80,20 @@ switch (global.difficulty) {
 	case diff_modes.easy:
 		idle_limit = 40;
 		idle_desperate_limit = 30;
-		hp_desperate = 8;
-		whirlpool_length = 180;
-		whirlpool_speed = 1.5;
+		hp_desperate = 16;
+		whirlpool_length = 130;
+		whirlpool_speed = 2;
+		grab_move_limit = 6;
 		missile_speed_multiplier = { hsp: 0.75, vsp: 0.75 };
 		break;
 	case diff_modes.normal:
 		idle_limit = 20;
 		idle_desperate_limit = 10;
-		grab_move_limit = 20;
+		hp_desperate = 24;
+		whirlpool_length = 130;
+		whirlpool_speed = 2;
+		grab_move_limit = 12;
+		missile_speed_multiplier = { hsp: 1, vsp: 1 };
 		break;
 	case diff_modes.hard:
 		idle_limit = 10;
@@ -100,7 +101,7 @@ switch (global.difficulty) {
 		hp_desperate = 32;
 		whirlpool_length = 130;
 		whirlpool_speed = 2;
-		grab_move_limit = 30;
+		grab_move_limit = 18;
 		missile_speed_multiplier = { hsp: 1.25, vsp: 1.25 };
 		break;
 }

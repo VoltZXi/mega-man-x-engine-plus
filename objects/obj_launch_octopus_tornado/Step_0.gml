@@ -20,6 +20,11 @@ with (obj_player_parent) {
 		} else {
 			move_x(other.player_speed * other.local_game_speed * sign(mid_x - x));
 		}
+		// Lift only while overlapping the wind column.
+		if (place_meeting(x, y, other)) {
+			v_speed = 0;
+			move_y(-other.lift_speed * other.local_game_speed);
+		}
 	}
 }
 
