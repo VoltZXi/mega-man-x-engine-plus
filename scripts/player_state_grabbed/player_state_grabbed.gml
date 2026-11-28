@@ -8,6 +8,15 @@ function player_state_grabbed() {
 		grab_count = 0;
 		player_charge_reset();
 		player_effects_reset();
+		player_saber_reset();
+		audio_stop(hover_sound);
+		audio_stop(nova_strike_sound);
+		using_special_weapon = false;
+		if (instance_exists(special_inst)) {
+			instance_destroy(special_inst);
+			special_inst = noone;
+		}
+		visible = true;
 		shoot_wait = false;
 	}
 	var move_p = key_p_right - key_p_left;

@@ -72,6 +72,8 @@ for (var k = ds_map_find_first(attack_properties); !is_undefined(k); k = ds_map_
 
 // Attack Object Condition
 attack_object_condition = ds_map_create();
+// Attack Custom Condition (predicate functions)
+attack_condition = ds_map_create();
 // Desperate
 hp_desperate = 12;
 desperate = false;
