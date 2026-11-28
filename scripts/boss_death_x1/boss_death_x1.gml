@@ -12,8 +12,14 @@ function boss_death_x1() {
 			pause_enabled = false;
 			player_disable_speed_gear();
 		}
-		if (grab_player_inst != noone) {
+		if (grab_player_inst != noone && instance_exists(grab_player_inst)) {
 			with (grab_player_inst) {
+				weapons_disabled = false;
+				shoot_enabled = true;
+				charge_enabled = true;
+				saber_enabled = true;
+				locked = false;
+				grab_count = 0;
 				player_check_fall();
 				player_check_idle();	
 			}

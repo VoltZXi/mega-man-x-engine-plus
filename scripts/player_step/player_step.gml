@@ -35,6 +35,15 @@ function player_step() {
 	else if (!executed_keys_update) {
 		replay_record_update(id);	
 	}
+	if (weapons_disabled) {
+		key_shoot = false;
+		key_p_shoot = false;
+		key_shoot2 = false;
+		key_p_shoot2 = false;
+		key_special = false;
+		key_p_special = false;
+		player_charge_reset();
+	}
 	if (pause_enabled)
 		player_pause_check();
 	if (G.paused && G.pause_type != pause_types.normal)
@@ -135,7 +144,7 @@ function player_step() {
 		for (var i = 0; i < ds_list_size(special_weapons); i++) {
 			var spi = special_weapons[| i];
 	
-			if (!array_contains([states.dolor, states.ready, states.intro, states.complete, states.outro, states.grabbed], state)) {
+			if (!weapons_disabled && !array_contains([states.dolor, states.ready, states.intro, states.complete, states.outro, states.grabbed], state)) {
 				script_try(spi.check);
 				if (using_special_weapon) {
 					shoot_wait = false;

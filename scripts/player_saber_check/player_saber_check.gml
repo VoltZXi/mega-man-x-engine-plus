@@ -1,5 +1,5 @@
 function player_saber_check() {
-	if (!saber_unlocked || !saber_enabled || state == states.dolor || state == states.death
+	if (!saber_unlocked || !saber_enabled || weapons_disabled || state == states.dolor || state == states.death
 		|| using_special_weapon || !instance_exists(saber)) exit;
 
 	player_saber_key_check();
