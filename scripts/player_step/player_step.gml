@@ -135,7 +135,7 @@ function player_step() {
 		for (var i = 0; i < ds_list_size(special_weapons); i++) {
 			var spi = special_weapons[| i];
 	
-			if (!array_contains([states.dolor, states.ready, states.intro, states.complete, states.outro, states.grabbed], state)) {
+			if (!weapons_disabled && !array_contains([states.dolor, states.ready, states.intro, states.complete, states.outro, states.grabbed], state)) {
 				script_try(spi.check);
 				if (using_special_weapon) {
 					shoot_wait = false;

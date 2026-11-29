@@ -9,6 +9,7 @@ function boss_death_x1() {
 		animation_play(death_animation);
 		with (obj_player_parent) {
 			auto_regen = false;
+			weapons_disabled = false;
 			pause_enabled = false;
 			player_disable_speed_gear();
 		}

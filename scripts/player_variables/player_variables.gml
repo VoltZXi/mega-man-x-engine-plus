@@ -35,10 +35,11 @@ function player_variables() {
 	crouch = false;
 	crouch_unlocked = true;
 
-	// Grab
+	// Grab / Tether
 	grab_wait = -1;
 	grab_count = 0;
 	grab_last_dir = 1;
+	weapons_disabled = false;
 	energy_drain_y = 19;
 	energy_drain_x = -2;
 

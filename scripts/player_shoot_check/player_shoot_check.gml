@@ -4,13 +4,13 @@ function player_shoot_check() {
 
 		var condition = true;
 
-		if (!charge_enabled || saber_state != noone) {
+		if (!charge_enabled || weapons_disabled || saber_state != noone) {
 			charge = false;
 			charge_t = 0;
 			audio_stop_sound(charge_sound);
 		}
 		if ((state == states.dash && substates[1] == 1) // Dolor or Dash Up
-		|| !shoot_enabled || shoot_wait || using_special_weapon || saber_state != noone || locked 
+		|| !shoot_enabled || weapons_disabled || shoot_wait || using_special_weapon || saber_state != noone || locked 
 		|| state == states.z_buster_nightmare
 		|| state == states.z_buster_x5
 		)

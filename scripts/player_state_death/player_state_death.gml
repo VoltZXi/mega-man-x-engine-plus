@@ -10,6 +10,7 @@ function player_state_death() {
 		audio_stop(hover_sound);
 		voice_play();
 		using_special_weapon = false;
+		weapons_disabled = false;
 		v_speed = 0;
 		h_speed = 0;
 		visible = true;
