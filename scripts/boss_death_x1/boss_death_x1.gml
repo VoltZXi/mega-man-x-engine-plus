@@ -10,6 +10,12 @@ function boss_death_x1() {
 		with (obj_player_parent) {
 			auto_regen = false;
 			weapons_disabled = false;
+			if (state == states.grabbed) {
+				locked = false;
+				grab_count = 0;
+				player_check_fall();
+				player_check_idle();
+			}
 			pause_enabled = false;
 			player_disable_speed_gear();
 		}

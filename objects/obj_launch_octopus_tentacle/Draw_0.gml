@@ -23,7 +23,7 @@ if (state == TENTACLE_STATE.TELEGRAPH) {
 if (draw_u_max <= 0.005) exit;
 
 var tension = (state == TENTACLE_STATE.LATCHED) ? owner.tether_tension : 0;
-var is_flashing = (mash_flash > 0) || (tension > 0.72 && (anim_t mod 4 < 2));
+var is_flashing = (mash_flash > 0) || (constrict_pulse > 0) || (tension > 0.72 && (anim_t mod 4 < 2));
 
 // Sample the curve from u = 0 up to draw_u_max for smooth arc-length rendering.
 var samples = 48;
@@ -81,7 +81,7 @@ for (var k = 0; k <= dense_count; k++) {
 	var core_frame = 0;
 	if (is_flashing) {
 		core_frame = 1;
-	} else if (state == TENTACLE_STATE.LATCHED) {
+	} else if (!constrict_mode && state == TENTACLE_STATE.LATCHED) {
 		var u_pos = d_u[k];
 		if (abs(u_pos - wave_a) < 0.045 || abs(u_pos - wave_b) < 0.045) {
 			core_frame = 1;
@@ -101,8 +101,44 @@ for (var k = 4; k <= dense_count - 2; k += joint_every) {
 // Pass 4: Beveled suction nozzle tip aligned along the end tangent.
 var tip_angle = d_ang[dense_count];
 var tip_yscale = (abs(angle_difference(tip_angle, 0)) > 90) ? -1 : 1;
-var tip_frame = (state == TENTACLE_STATE.LATCHED || is_flashing) ? 1 : 0;
+var tip_frame = ((!constrict_mode && state == TENTACLE_STATE.LATCHED) || is_flashing) ? 1 : 0;
 draw_sprite_ext(spr_launch_octopus_tentacle_tip, tip_frame, floor(x), floor(y), 1, tip_yscale, tip_angle, c_white, 1);
+
+// Constrict Crush: draw 3 tight crimson/gold tentacle coils wrapped across the player's torso.
+if (constrict_mode && slot_index == 1 && state == TENTACLE_STATE.LATCHED && instance_exists(target)) {
+	var cx = floor((target.bbox_left + target.bbox_right) * 0.5);
+	var cy = floor((target.bbox_top + target.bbox_bottom) * 0.5);
+	var tighten = (constrict_pulse > 0) ? 2 : 0;
+	var half_w = 9 - tighten;
+	var coil_frame = (constrict_pulse > 0 || mash_flash > 0) ? 1 : 0;
+
+	for (var r = -1; r <= 1; r++) {
+		var ry = cy + r * 6;
+		// Outline pass across player torso
+		for (var wx = -half_w; wx <= half_w; wx += 2) {
+			draw_sprite_ext(spr_launch_octopus_tentacle_seg, 2, cx + wx, ry, 1, 1, 0, c_white, 1);
+		}
+		// Glossy crimson / flash core pass
+		for (var wx = -half_w; wx <= half_w; wx += 2) {
+			draw_sprite_ext(spr_launch_octopus_tentacle_seg, coil_frame, cx + wx, ry, 1, 1, 0, c_white, 1);
+		}
+		// Joint rings on the coil
+		draw_sprite_ext(spr_launch_octopus_tentacle_seg, 3, cx - 4, ry, 1, 1, 0, c_white, 1);
+		draw_sprite_ext(spr_launch_octopus_tentacle_seg, 3, cx + 4, ry, 1, 1, 0, c_white, 1);
+	}
+
+	// Crunch impact sparks on each squeeze pulse
+	if (constrict_pulse > 2) {
+		draw_set_color(col_yellow);
+		draw_rectangle(cx - half_w - 4, cy - 4, cx - half_w + 2, cy - 4, false);
+		draw_rectangle(cx - half_w - 1, cy - 7, cx - half_w - 1, cy - 1, false);
+		draw_rectangle(cx + half_w - 2, cy + 4, cx + half_w + 4, cy + 4, false);
+		draw_rectangle(cx + half_w + 1, cy + 1, cx + half_w + 1, cy + 7, false);
+		draw_set_color(col_white);
+		draw_rectangle(cx - half_w - 2, cy - 5, cx - half_w, cy - 3, false);
+		draw_rectangle(cx + half_w, cy + 3, cx + half_w + 2, cy + 5, false);
+	}
+}
 
 // Crisp pixel-art snap sparks when the player breaks free.
 if (snapped && snap_timer <= 8) {

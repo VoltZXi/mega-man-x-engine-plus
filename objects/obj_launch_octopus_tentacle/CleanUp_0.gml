@@ -10,5 +10,13 @@ if (state == TENTACLE_STATE.LATCHED && instance_exists(target)) {
 	}
 	if (!still_latched) {
 		target.weapons_disabled = false;
+		if (target.state == states.grabbed) {
+			with (target) {
+				locked = false;
+				grab_count = 0;
+				player_check_fall();
+				player_check_idle();
+			}
+		}
 	}
 }

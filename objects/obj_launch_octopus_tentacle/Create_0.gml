@@ -13,6 +13,9 @@ required_target = noone; // Set for follow-up tentacles (#2-4) so they target th
 
 slot_index = 0;
 is_primary = true;
+rain_mode = false;      // True when fired as part of Tentacle Rain downward fan
+constrict_mode = false; // True when fired as part of close-range Constrict Crush (no healing)
+constrict_pulse = 0;    // Crunch flash/tighten countdown on each squeeze pulse
 state = TENTACLE_STATE.EXTENDING;
 
 base_off_x = 48;
@@ -107,14 +110,14 @@ update_bezier = function(_ex, _ey, _vx, _vy, _vw, _vh) {
 		cp2_x = clamp(_ex + 38 * dir_f, _vx + 16, _vx + _vw - 16);
 		cp2_y = bot_y + sway + vib;
 	} else {
-		// Front tentacles: stay tangent out of each nozzle, cleanly separated upper/lower curves.
+		// Front tentacles & Tentacle Rain: stay tangent out of each nozzle.
 		var dist = max(1, point_distance(base_x, base_y, _ex, _ey));
-		var h1 = min(32, dist * 0.38);
+		var h1 = rain_mode ? min(12, dist * 0.18) : min(32, dist * 0.38);
 		cp1_x = base_x + out_x * dir_f * h1;
 		cp1_y = base_y + out_y * h1;
 
-		var arch_dir = (slot_index == 0) ? -1 : 1; // Slot 0 arches gently UP, Slot 1 curves gently DOWN
-		var arch_amp = (state == TENTACLE_STATE.LATCHED) ? (10 * (1 - tension * 0.72) * arch_dir) : (3 * arch_dir);
+		var arch_dir = (base_off_y < 0) ? -1 : 1; // Front upper arches gently UP, front lower curves gently DOWN
+		var arch_amp = rain_mode ? 0 : ((state == TENTACLE_STATE.LATCHED) ? (10 * (1 - tension * 0.72) * arch_dir) : (3 * arch_dir));
 		var sway = sin(anim_t * 0.14 + slot_index * 1.6) * ((state == TENTACLE_STATE.LATCHED) ? (2.5 * (1 - tension * 0.70)) : 1.2);
 		cp2_x = lerp(base_x, _ex, 0.65);
 		cp2_y = lerp(base_y, _ey, 0.65) + arch_amp + sway + vib;
