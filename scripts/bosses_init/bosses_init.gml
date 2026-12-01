@@ -51,7 +51,7 @@ function bosses_init() {
 	//["MAGMA DRAGOON", spr_magma_dragoon_icon, -1, -1, obj_magma_dragoon_intro];
 	
 	global.boss_info[e_boss.launch_octopus] = 
-	["LAUNCH OCTOPUS", spr_launch_octopus_icon, spr_launch_octopus_map, rm_launch_octopus, obj_launch_octopus_intro];
+	["CHARM KRAKEN", spr_launch_octopus_icon, spr_launch_octopus_map, rm_launch_octopus, obj_launch_octopus_intro];
 #endregion
 #region Stage Select Bosses
 	global.boss_slot[0] = e_boss.chill_penguin;
