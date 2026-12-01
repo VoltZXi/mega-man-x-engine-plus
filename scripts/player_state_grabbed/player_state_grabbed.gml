@@ -10,10 +10,12 @@ function player_state_grabbed() {
 		player_effects_reset();
 		shoot_wait = false;
 	}
-	var move_p = key_p_right - key_p_left;
-	if (move_p != 0 && move_p != grab_last_dir) {
-		grab_last_dir = move_p;
-		grab_count++;
+	if (infatuated_timer <= 0) {
+		var move_p = key_p_right - key_p_left;
+		if (move_p != 0 && move_p != grab_last_dir) {
+			grab_last_dir = move_p;
+			grab_count++;
+		}
 	}
 	if (t == grab_wait) {
 		state_set(states.death, 0);

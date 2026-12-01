@@ -42,14 +42,15 @@ animation_add("death_chop", [
 	27, 52,
 	30, 53
 ], 30);
-animation_add("energy_drain",
+animation_add("succubus_kiss",
 [
 	0, 35,
-	8, 36,
-	16, 37,
-	24, 36,
-	31, 36
-], 0, 31);
+	12, 36,
+	24, 37,
+	40, 36,
+	52, 35,
+	59, 35
+], 0, 59);
 animation_add("fall", keyframes_generate(8, 1/8,, 26));
 animation_add_loop("fall");
 animation_add("whirlpool", keyframes_generate(8, 1/8,, 38));
@@ -73,6 +74,15 @@ animation_add("piranha", [
 	47, 22,
 	50, 22
 ]);
+animation_add("cupid_kiss", [
+	0, 0,
+	6, 1,
+	10, 5,
+	14, 4,
+	30, 5,
+	34, 1,
+	38, 0
+]);
 #endregion
 #region Difficulty
 damage_set(3, 5, 7);
@@ -81,8 +91,8 @@ switch (global.difficulty) {
 		idle_limit = 40;
 		idle_desperate_limit = 30;
 		hp_desperate = 16;
-		whirlpool_length = 130;
-		whirlpool_speed = 2;
+		succubus_pursue_length = 150;
+		succubus_pursue_speed = 1.8;
 		grab_move_limit = 6;
 		missile_speed_multiplier = { hsp: 0.75, vsp: 0.75 };
 		break;
@@ -90,8 +100,8 @@ switch (global.difficulty) {
 		idle_limit = 20;
 		idle_desperate_limit = 10;
 		hp_desperate = 24;
-		whirlpool_length = 130;
-		whirlpool_speed = 2;
+		succubus_pursue_length = 180;
+		succubus_pursue_speed = 2.2;
 		grab_move_limit = 12;
 		missile_speed_multiplier = { hsp: 1, vsp: 1 };
 		break;
@@ -99,8 +109,8 @@ switch (global.difficulty) {
 		idle_limit = 10;
 		idle_desperate_limit = 5;
 		hp_desperate = 32;
-		whirlpool_length = 130;
-		whirlpool_speed = 2;
+		succubus_pursue_length = 210;
+		succubus_pursue_speed = 2.6;
 		grab_move_limit = 18;
 		missile_speed_multiplier = { hsp: 1.25, vsp: 1.25 };
 		break;
@@ -111,11 +121,12 @@ ds_list_clear(attacks_list);
 // Attack Settings
 attack_properties[? boss_states.jump] = [2, 0];
 attack_properties[? boss_states.dash] = [2, 0];
-attack_properties[? OCTOPUS.JUMP_WHIRLPOOL] = [1/2, 1/3];
+attack_properties[? OCTOPUS.SUCCUBUS_PURSUE] = [1/2, 1/3];
 attack_properties[? OCTOPUS.JUMP_MISSILE] = [1/3, 1/3];
 attack_properties[? OCTOPUS.PIRANHA] = [1/2, 1/2];
+attack_properties[? OCTOPUS.CUPID_KISS] = [1/2, 1/3];
+attack_object_condition[? OCTOPUS.CUPID_KISS] = obj_launch_octopus_kiss;
 // Desperate attacks [state, chances]
-shielded_states[? OCTOPUS.WHIRLPOOL] = 0;
 face_x = false;
 activate_collision_limit = 150;
 state_set(boss_states.fall);

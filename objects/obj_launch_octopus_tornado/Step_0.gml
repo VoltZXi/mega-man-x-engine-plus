@@ -4,7 +4,7 @@ if (instance_exists(owner)) {
 	if (owner.desperate) {
 		player_speed = 2.5;
 	}
-	if (owner.state == OCTOPUS.ENERGY_DRAIN) {
+	if (owner.state == OCTOPUS.SUCCUBUS_KISS) {
 		instance_destroy();
 		exit;
 	}

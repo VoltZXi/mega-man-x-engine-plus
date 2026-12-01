@@ -9,6 +9,7 @@ if (owner.is_player) {
 	if (owner.double_gear_unlocked) {
 		player_draw_double_gear(owner);	
 	}
+	player_draw_charm_meter(owner);
 	with (obj_text) {
 		visible = true;
 		event_perform(ev_draw, 0);	

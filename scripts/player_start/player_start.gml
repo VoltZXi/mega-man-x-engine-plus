@@ -152,6 +152,12 @@ function player_start() {
 
 	// Shoot
 	shoot = false; // Is the player shooting
+	// Charm Kraken debuff system (charm meter 0..100% -> 5s Infatuation)
+	charm_meter = 0;
+	charm_meter_max = 100;
+	charm_deplete_rate = 100 / 600; // 10 seconds to fully deplete at 60 FPS
+	infatuated_timer = 0;
+	infatuated_duration = 300; // 5 seconds at 60 FPS
 	shoot_t = 0; // Timer
 	shoot_animation = ""; // Animation
 	shoot_limit = 15; // Timer Limit

@@ -121,6 +121,38 @@ function player_step() {
 		}
 		glow_timer++;
 	}
+	// Charm Kraken debuff system (only active during Charm Kraken fight)
+	var charm_boss = instance_find(obj_launch_octopus, 0);
+	if (state == states.death || state == states.outro || state == states.complete || !instance_exists(charm_boss) || charm_boss.state == boss_states.death) {
+		charm_meter = 0;
+		infatuated_timer = 0;
+	} else if (infatuated_timer > 0) {
+		infatuated_timer--;
+		charm_meter = charm_meter_max;
+		// Infatuated player cannot move for 5 seconds
+		key_right = false;
+		key_p_right = false;
+		key_left = false;
+		key_p_left = false;
+		key_up = false;
+		key_p_up = false;
+		key_down = false;
+		key_p_down = false;
+		key_jump = false;
+		key_p_jump = false;
+		key_dash = false;
+		key_p_dash = false;
+		move = 0;
+		if (state == states.walk || state == states.dash) {
+			h_speed = 0;
+			state_set(is_on_floor() ? states.idle : states.fall);
+		}
+		if (infatuated_timer <= 0) {
+			charm_meter = 0;
+		}
+	} else if (charm_meter > 0 && state != states.grabbed) {
+		charm_meter = max(0, charm_meter - charm_deplete_rate);
+	}
 	player_check_weapon_change();
 	if (state != states.ride) {
 		player_gravity();
@@ -164,4 +196,21 @@ function player_weapon_demo() {
 		weapon_demo_finished = true;
 	}
 	
+}
+
+function player_add_charm(_amount, _play_sfx = true) {
+	if (!instance_exists(obj_launch_octopus)) exit;
+	if (infatuated_timer > 0) {
+		charm_meter = charm_meter_max;
+		exit;
+	}
+	charm_meter = min(charm_meter_max, charm_meter + _amount);
+	if (charm_meter >= charm_meter_max) {
+		infatuated_timer = infatuated_duration;
+		if (speed_gear) {
+			player_disable_speed_gear();
+		}
+		// Temporarily disabled full-charm SFX
+		// audio_play(snd_octopus_drain);
+	}
 }

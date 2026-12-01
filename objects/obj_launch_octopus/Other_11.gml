@@ -1,27 +1,63 @@
 enum OCTOPUS {
 	MISSILE,
 	JUMP_MISSILE,
-	JUMP_WHIRLPOOL,
-	WHIRLPOOL,
+	SUCCUBUS_PURSUE,
+	SUCCUBUS_KISS,
 	PIRANHA,
-	ENERGY_DRAIN
+	CUPID_KISS
 }
 switch (state) {
-	#region Jump before Whirlpool Attack
-	case OCTOPUS.JUMP_WHIRLPOOL:
+	#region Succubus Kiss Pursuit (Pursue & Grab)
+	case OCTOPUS.SUCCUBUS_PURSUE:
 		if (t == 0) {
-			animation_play("fall");
-			v_speed = -jump_strength;
-			grav = gravity_default;
-			look_at_player();
-			h_speed = (distance_x) / (abs(v_speed / grav)) * dir;
-		}
-		if (v_speed >= 0) {
-			state_set(OCTOPUS.WHIRLPOOL);
-			var whirlpool_inst = instance_create_depth(x - 32, y, layer_get_depth(layer_get_id("Camera")) + 10, obj_launch_octopus_tornado);
-			whirlpool_inst.owner = id;
-			h_speed = 0;
+			animation_play("whirlpool");
+			grab_player = true;
 			grav = 0;
+			v_speed = 0;
+			h_speed = 0;
+		}
+		if (grabbing_player && instance_exists(grab_player_inst)) {
+			var already_infatuated = (grab_player_inst.infatuated_timer > 0) ? 1 : 0;
+			state_set(OCTOPUS.SUCCUBUS_KISS, 0, [already_infatuated, 0, 0, 0, 0]);
+			grab_player_inst.locked = true;
+			move_y(grab_player_inst.y - y);
+			move_y(-grab_player_inst.energy_drain_y);
+			dir = grab_player_inst.dir;
+			if (place_meeting(x - 4, y, obj_block_parent)) {
+				move_x(-4);
+				move_x(8);
+			} else if (place_meeting(x + 4, y, obj_block_parent)) {
+				move_x(4);
+				move_x(-8);
+			}
+			grab_player_inst.y = y + grab_player_inst.energy_drain_y;
+			grab_player_inst.x = x + grab_player_inst.energy_drain_x * grab_player_inst.dir;
+			with (grab_player_inst) {
+				player_charge_reset();
+				player_saber_reset();
+				charge_enabled = false;
+				saber_enabled = false;
+				shoot_enabled = false;
+			}
+			v_speed = 0;
+			h_speed = 0;
+			break;
+		}
+		if (instance_exists(nearest_player)) {
+			var pursue_spd = desperate ? (succubus_pursue_speed * 1.2) : succubus_pursue_speed;
+			var ang = point_direction(x, y, nearest_player.x, nearest_player.y - 16);
+			move_x(lengthdir_x(pursue_spd, ang));
+			move_y(lengthdir_y(pursue_spd, ang));
+			look_at_player();
+		}
+		if (t >= succubus_pursue_length) {
+			grab_player = false;
+			grabbing_player = false;
+			grab_player_inst = noone;
+			h_speed = 0;
+			v_speed = 0;
+			grav = gravity_default;
+			state_set(boss_states.fall, 0, [0]);
 		}
 		break;
 	#endregion
@@ -70,85 +106,55 @@ switch (state) {
 		}
 		break;
 	#endregion
-	#region Whirlpool (Spin attack)
-	case OCTOPUS.WHIRLPOOL:
-		animation_play("whirlpool");
-		if (substates[0] == 0) {
-			grab_player = true;
-			grav = 0;
-			v_speed = 0;
-			if (t < whirlpool_length / 2) {
-				move_y(whirlpool_speed)
-			} else {
-				move_y(-whirlpool_speed);
-			}
-			if (grabbing_player) {
-				state_set(OCTOPUS.ENERGY_DRAIN);
-				grab_player_inst.locked = true;
-				move_y(grab_player_inst.y - y);
-				move_y(-grab_player_inst.energy_drain_y);
-				dir = grab_player_inst.dir;
-				if (place_meeting(x - 4, y, obj_block_parent)) {
-					move_x(-4);
-					move_x(8);
-				} else if (place_meeting(x + 4, y, obj_block_parent)) {
-					move_x(4);
-					move_x(-8);
-				}
-				grab_player_inst.y = y + grab_player_inst.energy_drain_y;
-				grab_player_inst.x = x + grab_player_inst.energy_drain_x*grab_player_inst.dir;
-				with (grab_player_inst) {
-					player_charge_reset();
-					player_saber_reset();
-					charge_enabled = false;
-					saber_enabled = false;
-					shoot_enabled = false;
-				}
-				v_speed = 0;
-				h_speed = 0;
-				break;
-			}
-		
-			if (t >= whirlpool_length) {
-				v_speed = 0;
-				grav = gravity_default;
-				state_set(state, 0, [1]);
-				grabbing_player = false;
-				grab_player = false;
-				grab_player_inst = noone;
-			}
-		} else {
-			grav = 0;
-			v_speed = 0;
-			move_y(-whirlpool_speed);
-			if (is_on_ceil()) {
-				state_set(boss_states.fall, 0, [0]);
-				look_at_player();
-				grav = gravity_default;
-			}
+	#region Succubus Kiss (Grab Drain + Gradual Charm Fill)
+	case OCTOPUS.SUCCUBUS_KISS:
+		if (!instance_exists(grab_player_inst)) {
+			grabbing_player = false;
+			grab_player = false;
+			grav = gravity_default;
+			state_set(boss_states.fall, 0, [0]);
+			break;
 		}
-		break;
-	#endregion
-	#region Energy Drain
-	case OCTOPUS.ENERGY_DRAIN:
 		grav = 0;
 		v_speed = 0;
 		h_speed = 0;
-		animation_play("energy_drain");
+		animation_play("succubus_kiss");
 		with (grab_player_inst) {
-			animation_play("energy_drain");	
+			animation_play("energy_drain");
 		}
 		grab_player_inst.grab_wait = -1;
-		if (t mod 32 == 31) {
-			grab_player_inst.hp--;
-			// Can overheal past the 32 the fight starts at, up to max_hp (64).
-			hp = min(max_hp, hp + 1);
-			audio_play(snd_octopus_drain);
+		// Kissing SFX on initial lock and every 60-frame drain beat
+		if (t == 1) {
+			audio_play(snd_succubus_kiss);
 		}
-		if (grab_player_inst.hp == 0 || grab_player_inst.grab_count > grab_move_limit) {
-			state_set(OCTOPUS.WHIRLPOOL, 0, [1]);
+		if (t > 0 && t mod 60 == 0) {
+			grab_player_inst.hp = max(0, grab_player_inst.hp - 1);
+			hp = min(max_hp, hp + 1);
+			audio_play(snd_succubus_kiss);
+		}
+		// Gradually fill charm meter (4 seconds = 240 frames from 0% to 100%) while not infatuated
+		if (substates[0] == 0) {
+			with (grab_player_inst) {
+				player_add_charm(100 / 240, false);
+			}
+			if (grab_player_inst.infatuated_timer > 0) {
+				substates[0] = 1;
+			}
+		}
+		// Release conditions:
+		// 1) Player died
+		// 2) Escaped early via mashing before reaching 100% Infatuation
+		// 3) Reached Infatuation (substates[0] == 1) and Infatuation wore off -> fully successful (+50% charm!)
+		var escaped_early = (substates[0] == 0 && grab_player_inst.grab_count > grab_move_limit);
+		var full_success = (substates[0] == 1 && grab_player_inst.infatuated_timer <= 0);
+		if (grab_player_inst.hp <= 0 || escaped_early || full_success) {
+			var hop_dir = -dir;
+			if (place_meeting(x + hop_dir * 32, y, obj_block_parent)) {
+				hop_dir = dir;
+			}
 			if (grab_player_inst.hp > 0) {
-				move_y(-16 - (19 - grab_player_inst.energy_drain_y));	
+				move_y(-24 - (19 - grab_player_inst.energy_drain_y));
+				move_x(hop_dir * 16);
 			}
 			with (grab_player_inst) {
 				grab_count = 0;
@@ -161,12 +167,19 @@ switch (state) {
 					locked = false;
 					saber_enabled = true;
 					shoot_enabled = true;
+					if (full_success) {
+						player_add_charm(50, false);
+					}
 				}
 			}
 			grabbing_player = false;
 			grab_player = false;
 			grab_player_inst = noone;
 			grav = gravity_default;
+			v_speed = -4.5;
+			h_speed = hop_dir * 3.0;
+			look_at_player();
+			state_set(boss_states.fall, 0, [0]);
 		}
 		break;
 	#endregion
@@ -186,6 +199,27 @@ switch (state) {
 		}
 		if (animation_on_end()) {
 			state_set(boss_states.idle);	
+		}
+		break;
+	#endregion
+	#region Cupid Kiss
+	case OCTOPUS.CUPID_KISS:
+		if (t == 0) {
+			look_at_player();
+			animation_play("cupid_kiss");
+		}
+		if (t == 14 || (desperate && t == 22)) {
+			look_at_player();
+			var kiss_inst = instance_create_depth(x + 22 * dir, y - 22, depth - 5, obj_launch_octopus_kiss);
+			kiss_inst.owner = id;
+			kiss_inst.dir = dir;
+			kiss_inst.target = nearest_player;
+			if (t == 22) {
+				kiss_inst.wave_phase = pi;
+			}
+		}
+		if (animation_on_end()) {
+			state_set(boss_states.idle);
 		}
 		break;
 	#endregion
